@@ -25,29 +25,29 @@ LABEL_STANDARD_THRESHOLD = 2
 def describe_item(name, want="price", discount=None):
     # one function doing many unrelated jobs: price, category, drink check, VAT,
     # and labelling -- dispatched on a string code
-    n = name.lower()
+    normalized_name = name.lower()
     if want == "price":
-        return _get_price(n, discount)
+        return _get_price(normalized_name, discount)
     if want == "category":
-        return _get_category(n)
+        return _get_category(normalized_name)
     if want == "is_drink":
-        return _is_drink(n)
+        return _is_drink(normalized_name)
     if want == "vat":
-        return _get_vat(n)
+        return _get_vat(normalized_name)
     if want == "label":
-        return _get_label(name, n)
+        return _get_label(name, normalized_name)
     return None
 
 
 def _get_price(name, discount):
     if name not in MENU:
         return 0.0
-    p = MENU[name]
+    price = MENU[name]
     if discount == "student":
-        return round(p * 0.8, 2)
+        return round(price * 0.8, 2)
     if discount == "staff":
-        return round(p * 0.85, 2)
-    return p
+        return round(price * 0.85, 2)
+    return price
 
 
 def _get_category(name):
@@ -73,16 +73,16 @@ def _get_vat(name):
 def _get_label(name, normalized_name):
     if normalized_name not in MENU:
         return "Unknown item"
-    p = MENU[normalized_name]
-    if p > LABEL_PREMIUM_THRESHOLD:
+    price = MENU[normalized_name]
+    if price > LABEL_PREMIUM_THRESHOLD:
         return name.title() + " (premium)"
-    if p > LABEL_STANDARD_THRESHOLD:
+    if price > LABEL_STANDARD_THRESHOLD:
         return name.title()
     return name.title() + " (value)"
 
 
 def getPrice(name):
-    """Return the item's price, or raise KeyError if the item is not on the menu."""
+    """Return the item's price, or 0.0 if the item is not on the menu."""
     return describe_item(name, "price")
 
 
