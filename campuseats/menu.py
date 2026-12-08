@@ -24,51 +24,70 @@ def describe_item(name, want="price", discount=None):
     # and labelling -- dispatched on a string code
     n = name.lower()
     if want == "price":
-        if n in MENU:
-            p = MENU[n]
-            if discount == "student":
-                return round(p * 0.8, 2)
-            elif discount == "staff":
-                return round(p * 0.85, 2)
-            else:
-                return p
-        else:
-            return 0.0
+        return _get_price(n, discount)
     elif want == "category":
-        if n in CATEGORY:
-            return CATEGORY[n]
-        else:
-            return "unknown"
+        return _get_category(n)
     elif want == "is_drink":
-        if n in CATEGORY:
-            if CATEGORY[n] == "drink":
-                return True
-            else:
-                return False
-        else:
-            return False
+        return _is_drink(n)
     elif want == "vat":
-        # drinks are zero-rated; food is standard-rated at 20%
-        if n in CATEGORY:
-            if CATEGORY[n] == "food":
-                return 0.0
-            else:
-                return 0.20
-        else:
-            return 0.20
+        return _get_vat(n)
     elif want == "label":
-        if n in MENU:
-            p = MENU[n]
-            if p > 3:
-                return name.title() + " (premium)"
-            elif p > 2:
-                return name.title()
-            else:
-                return name.title() + " (value)"
-        else:
-            return "Unknown item"
+        return _get_label(name, n)
     else:
         return None
+
+
+def _get_price(name, discount):
+    if name in MENU:
+        p = MENU[name]
+        if discount == "student":
+            return round(p * 0.8, 2)
+        elif discount == "staff":
+            return round(p * 0.85, 2)
+        else:
+            return p
+    else:
+        return 0.0
+
+
+def _get_category(name):
+    if name in CATEGORY:
+        return CATEGORY[name]
+    else:
+        return "unknown"
+
+
+def _is_drink(name):
+    if name in CATEGORY:
+        if CATEGORY[name] == "drink":
+            return True
+        else:
+            return False
+    else:
+        return False
+
+
+def _get_vat(name):
+    if name in CATEGORY:
+        if CATEGORY[name] == "food":
+            return 0.0
+        else:
+            return 0.20
+    else:
+        return 0.20
+
+
+def _get_label(name, normalized_name):
+    if normalized_name in MENU:
+        p = MENU[normalized_name]
+        if p > 3:
+            return name.title() + " (premium)"
+        elif p > 2:
+            return name.title()
+        else:
+            return name.title() + " (value)"
+    else:
+        return "Unknown item"
 
 
 def getPrice(name):
