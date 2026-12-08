@@ -18,6 +18,9 @@ CATEGORY = {
     "salad": "food",
 }
 
+LABEL_PREMIUM_THRESHOLD = 3
+LABEL_STANDARD_THRESHOLD = 2
+
 
 def describe_item(name, want="price", discount=None):
     # one function doing many unrelated jobs: price, category, drink check, VAT,
@@ -25,69 +28,57 @@ def describe_item(name, want="price", discount=None):
     n = name.lower()
     if want == "price":
         return _get_price(n, discount)
-    elif want == "category":
+    if want == "category":
         return _get_category(n)
-    elif want == "is_drink":
+    if want == "is_drink":
         return _is_drink(n)
-    elif want == "vat":
+    if want == "vat":
         return _get_vat(n)
-    elif want == "label":
+    if want == "label":
         return _get_label(name, n)
-    else:
-        return None
+    return None
 
 
 def _get_price(name, discount):
-    if name in MENU:
-        p = MENU[name]
-        if discount == "student":
-            return round(p * 0.8, 2)
-        elif discount == "staff":
-            return round(p * 0.85, 2)
-        else:
-            return p
-    else:
+    if name not in MENU:
         return 0.0
+    p = MENU[name]
+    if discount == "student":
+        return round(p * 0.8, 2)
+    if discount == "staff":
+        return round(p * 0.85, 2)
+    return p
 
 
 def _get_category(name):
-    if name in CATEGORY:
-        return CATEGORY[name]
-    else:
+    if name not in CATEGORY:
         return "unknown"
+    return CATEGORY[name]
 
 
 def _is_drink(name):
-    if name in CATEGORY:
-        if CATEGORY[name] == "drink":
-            return True
-        else:
-            return False
-    else:
+    if name not in CATEGORY:
         return False
+    return CATEGORY[name] == "drink"
 
 
 def _get_vat(name):
-    if name in CATEGORY:
-        if CATEGORY[name] == "food":
-            return 0.0
-        else:
-            return 0.20
-    else:
+    if name not in CATEGORY:
         return 0.20
+    if CATEGORY[name] == "food":
+        return 0.0
+    return 0.20
 
 
 def _get_label(name, normalized_name):
-    if normalized_name in MENU:
-        p = MENU[normalized_name]
-        if p > 3:
-            return name.title() + " (premium)"
-        elif p > 2:
-            return name.title()
-        else:
-            return name.title() + " (value)"
-    else:
+    if normalized_name not in MENU:
         return "Unknown item"
+    p = MENU[normalized_name]
+    if p > LABEL_PREMIUM_THRESHOLD:
+        return name.title() + " (premium)"
+    if p > LABEL_STANDARD_THRESHOLD:
+        return name.title()
+    return name.title() + " (value)"
 
 
 def getPrice(name):
